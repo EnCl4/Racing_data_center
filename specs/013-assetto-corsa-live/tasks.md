@@ -120,7 +120,7 @@
 **Gate:** Enzo sees the coach with a recorded drive, then approves the commit. Then 5 laps with it: the rows (E) of verification §2.4
 
 ## Step C: the other cars
-### [ ] T10. Trial add-on
+### [x] T10. Trial add-on
 - **Do:** an add-on that fills the memory of design §4.6 and measures its own time; a small program that saves what it shows. Enzo copies the folder into the game himself, or asks for it
 - **Files:** `games/ac_addon/rdc_cars/`, `tools/`; a test with a made-up `ac` module
 - **Read:** design D12, §4.6, §5.7
@@ -130,11 +130,11 @@
 **Gate:** Enzo drives the trial race. The answers go into requirements and design, and he approves them again before T11
 
 ### [ ] T11. Recorder, places and gaps
-- **Do:** read and save the add-on's memory; the parser; places and gaps; values for the wheel
+- **Do:** read and save the add-on's memory; the parser; places and gaps; values for the wheel; the pit limiter without flicker (design §5.4)
 - **Files:** `capture/memory.py`, `capture/status.py`, `wire/ac/cars.py`, `wire/header.py`, `ingest/ac/cars.py`, `live/ac/`; `tools/make_ac_fixture.py`, `tests/ac_game.py`; their tests
 - **Read:** design D12, D13, §4.6, §5.7
 - **Done when:** R4.1 to R4.3, R4.5 to R4.7, R4.9, R4.10 and Q3 pass with the trial race
-- **Req:** R4.1 to R4.3, R4.5 to R4.7, R4.9, R4.10, Q3
+- **Req:** R2.3 (pit limiter), R4.1 to R4.3, R4.5 to R4.7, R4.9, R4.10, Q3
 
 ### [ ] T12. Install and window
 - **Do:** install, remove, state, other version; the button and the line in the window

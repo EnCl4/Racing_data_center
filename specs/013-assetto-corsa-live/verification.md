@@ -1,6 +1,6 @@
 # Assetto Corsa, Races and Live: Verification
 
-> Status: plan approved 2027-01-01
+> Status: plan approved 2027-01-01. §2.5 to §2.7 changed after the trial of the add-on, 2027-01-02, and approved the same day
 > Requirements: `requirements.md` · Design: `design.md` · Interface with the wheel: `wheel-interface.md` · Tasks: `tasks.md`
 
 ## 1. Setup
@@ -43,7 +43,7 @@ Result: ⬜ not run · ✅ pass · ❌ fail · ⚠️ exception accepted by Enzo
 |---|---|---|---|---|---|---|
 | R2.1 | T | The stand-in game, a real recorder and the live service with a simulated wheel; saving on and off | The same frames both times | ✅ | `test_from_the_game_to_the_wheel_with_both_games`, and the run of Q1. The switch for saving is only in the window: recorder and live service aren't told, so they do the same both times | 2027-01-01 |
 | R2.2 | T | The frames of the race read by the decoding code of today's `WHL-FW`, built on the PC | Every frame is accepted; no flag, safety car or alert | ✅ | Compiled on the PC: all 59,532 frames of the race accepted, longest 93 bytes, no safety car and no flag. "PIT LIMITER" in 654 frames, because it was on | 2027-01-01 |
-| R2.2 | D (E) | The real wheel with today's firmware, one drive | The F1 pages, `--` where there is no value, no wrong alert | ⬜ | | |
+| R2.2 | D (E) | The real wheel with today's firmware, one drive | The F1 pages, `--` where there is no value, no wrong alert | ✅ | Enzo: "All worked", after 8 full laps of practice with the real wheel. 67,990 messages sent, 2 dropped, connected once. Fuel use was off, and there was no race or stop: the forecast, the place and the pit limiter are still to be seen on the wheel: in the trial races it wasn't connected, and fuel use was off. Checked in the drive of R5.3 | 2027-01-01 |
 | R2.3 | T | 100 moments of the race: each field against the copy it came from | All equal after rounding | ✅ | 100 moments in each of 12 drives: no difference | 2027-01-01 |
 | R2.4 | T | The race: brake temperature, DRS, battery, tyre status, flags | All "not available", none 0 | ✅ | As R2.3: all not available | 2027-01-01 |
 | R2.5 | T | A practice with fuel use, and the race without it | Not available before the first full lap, then fuel ÷ use within 0.01 laps. Without fuel use: not available | ✅ | 37,726 values in two practices; a third one without a full lap outside the pits has none. Race: not available | 2027-01-01 |
@@ -71,7 +71,7 @@ Result: ⬜ not run · ✅ pass · ❌ fail · ⚠️ exception accepted by Enzo
 | R3.10 | T, D | All 45 layouts; then the map with a recorded drive | 38 closed maps, 6 open ones. One says that it comes after the first lap. Driven line ≤ 10 m from the map | ⚠️ | 38 closed, 6 open, 1 after the first lap; 35 with corner names. Driven line: 9.5 m at most on laps without the pits, 21 m near the pit entry and exit (see §3) | 2027-01-01 |
 | R3.11 | D | A race without the add-on | The sentence of design §5.5 | ⬜ | | |
 | R3.12 | D | "While driving" at 1920 × 1080 | Sizes of 010 §5.7, and nothing outside the window | ✅ | Pictures of both views, `check_pages.mjs live` | 2027-01-01 |
-| R3.12 | D (E) | Enzo drives with the page beside the game | He can read it while driving | ⬜ | | |
+| R3.12 | D (E) | Enzo drives with the page beside the game | He can read it while driving | ✅ | Enzo: "All worked", the same drive | 2027-01-01 |
 | R6.2 | T | The live page and the library with the reference race: `dev` against the new version | The same messages and answers, apart from the game's name | ⬜ | | |
 
 ### 2.4 Step B2: the coach
@@ -87,24 +87,25 @@ Result: ⬜ not run · ✅ pass · ❌ fail · ⚠️ exception accepted by Enzo
 | R8.8 | T | Coach against the Lap page for the same two laps and the same laps in the library | All numbers equal | ✅ | 21 laps, 973,156 values, no difference. Two of them get advice; with a looser rule only for the test 11 laps, also no difference | 2027-01-01 |
 | R8.9, R8.10 | I | All sentences of the coach | No locked or spinning wheels, no steering limit, no advice on strategy | ✅ | All sentences read: none of these | 2027-01-01 |
 | R8.11 | T | Pressure and temperature rising and falling across the limits | One warning, with the number and what it is compared with; no flicker | ✅ | `ac_coach.test.ts` | 2027-01-01 |
-| R8.11 | A (E) | The drives of step B2: how far do good laps differ? | The limit is confirmed or changed, and Enzo approves it | ⬜ | | |
-| R8.1, R8.2 | D (E) | Enzo drives 5 laps with the coach | The corner fits what he felt, or the reason is understood | ⬜ | | |
+| R8.11 | A (E) | The drives of step B2: how far do good laps differ? | The limit is confirmed or changed, and Enzo approves it | ✅ | The same drive replayed: no warning. Differences shown after laps 7 and 8: at most 1.5 psi and 10.2 °C. Calculated for all laps against the middle of the three that count: at most 1.9 psi and 13.0 °C, front left. Enzo keeps the limits: 2 psi and 15 °C | 2027-01-01 |
+| R8.1, R8.2 | D (E) | Enzo drives 5 laps with the coach | The corner fits what he felt, or the reason is understood | ✅ | Enzo: "All worked", the same drive. Replayed: advice after 2 of the 8 laps; the others were in the pits (1), without a reference yet (1) or off the track (4) | 2027-01-01 |
 
 ### 2.5 Step C: the trial
 | Req | Method | How to check | Pass when | Result | Evidence | Date |
 |---|---|---|---|---|---|---|
-| R4, R5 | T (E) | The trial add-on in a race of ≥ 8 laps, cars of similar speed, two overtakes, one stop | Every question of design §5.7 is answered with a number. Then design §4.6 and §5.7 are made final and approved again | ⬜ | | |
+| R4, R5 | T (E) | The trial add-on in a race of ≥ 8 laps, cars of similar speed, two overtakes, one stop. Changed to two races of 5 laps, 2027-01-02 | Every question of design §5.7 is answered with a number. Then design §4.6 and §5.7 are made final and approved again | ✅ | 5 and 24 cars, a stop, two pauses: table in design §5.7. Only a car that left wasn't seen. Approved by Enzo | 2027-01-02 |
 
 ### 2.6 Step C: places, gaps and the add-on
 The rows are checked again after the trial, and changed if it showed something else.
 
 | Req | Method | How to check | Pass when | Result | Evidence | Date |
 |---|---|---|---|---|---|---|
-| R4.1, R4.6 | T | The race of the trial, sent again: leading, in the pits, last, in the middle | Place and both gaps on wheel and page, with the right direction; "not available" where F1 23 has none | ⬜ | | |
-| R4.2 | T | The calculated gap at each line crossing against the difference between the crossings | ≤ 0.1 s, for every pair of neighbours | ⬜ | | |
-| R4.3 | T | Both overtakes of the trial race | The new place in ≤ 1 s | ⬜ | | |
+| R4.1, R4.6 | T | The race of the trial, sent again: last, in the middle, leading. In the pits: the second race of the trial | Place and both gaps on wheel and page, with the right direction; "not available" where F1 23 has none | ⬜ | | |
+| R4.2 | T | The calculated gap at each line crossing against the difference between the crossings, from the end of lap 1 on. Just after the standing start, the gap itself changes too fast to compare: 0.18 s in the trial | ≤ 0.1 s, for every pair of neighbours | ⬜ | | |
+| R4.3 | T | Every overtake of both trial races, without a wrong place at the line | The new place in ≤ 1 s | ⬜ | | |
 | R4.4, R4.5 | T | All cars of the trial race; a made-up lapped car | All values there and equal to the recording; laps instead of seconds | ⬜ | | |
 | R4.7 | T | The saved records against what the stand-in add-on wrote | The same bytes | ⬜ | | |
+| R2.3 | T | The stop of the second trial race: the pit limiter in the frames | On and off once on the way in, and once on the way out | ⬜ | | |
 | R4.8 | T, D | The trial race and the race of 2027-01-01 in the library | All cars with places and lap times; and "weren't recorded" | ⬜ | | |
 | R4.9 | T | The add-on missing, stopped, and with wrong values | Recording complete; wheel and page as in step B within 3 s | ⬜ | | |
 | R4.10 | T | `make_ac_fixture.py` with the trial race | No name of another driver in the file | ⬜ | | |
@@ -120,7 +121,7 @@ The rows are checked again after the trial, and changed if it showed something e
 | Q2 | T | Time from the copy to the page, 5 minutes | ≤ 100 ms for 95 % | ✅ | The same run: 2.2 ms for 95 %, 59 ms at most | 2027-01-01 |
 | Q3 | T | The checks Q1 and Q2 of 012 with wheel, page and, in step C, the add-on's memory | The limits of 012 hold; no copy is lost because of the live part | ⬜ | Step B, the same run: 62.5 copies per second, 0 of 19,078 missing, longest gap 19 ms. With the add-on in step C | 2027-01-01 |
 | Q4 | T | Processor time of service and library, 5 minutes | ≤ 10 % together, measured as in 010 | ⬜ | Step B, the same run: service 2.3 % and library 2.4 % of one core. With the add-on in step C | 2027-01-01 |
-| Q5 | T (E) | The time that the add-on measures itself, 20 cars | ≤ 1 ms for 99 of 100 pictures | ⬜ | | |
+| Q5 | T (E) | The time that the add-on measures itself, 20 cars | ≤ 1 ms for 99 of 100 pictures | ✅ | The trial add-on, 24 cars: 0.38 ms. The longest of 106,170 was 6.9 ms. Checked again with the final add-on | 2027-01-02 |
 | Q6 | T | End service, page and add-on by force, 10 times each | The recording is complete each time | ⬜ | Service and page: 10 times each, 0 of 1,400 copies missing. The add-on in step C | 2027-01-01 |
 | Q7 | T | `tests/contract/test_capture_isolation.py` | Passes | ✅ | Passes | 2027-01-01 |
 | Q8 | I | All files of the branch | No real lap data, names, or files of the game | ⬜ | | |

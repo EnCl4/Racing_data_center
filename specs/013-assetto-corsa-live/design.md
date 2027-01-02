@@ -1,6 +1,6 @@
 # Assetto Corsa, Races and Live: Design
 
-> Status: approved 2027-01-01
+> Status: approved 2027-01-01. Changed after the trial of the add-on, 2027-01-02: §4.6, §5.4 (pit limiter), §5.7 and §10, and approved the same day
 > Requirements: `requirements.md` · Interface with the wheel: `wheel-interface.md` · Verification: `verification.md` · Tasks: `tasks.md`
 
 ## 1. Overview
@@ -179,10 +179,12 @@ Two areas in the PC's memory, made by the add-on. Little-endian.
 | Area | Content |
 |---|---|
 | `rdc_ac_cars` | header of 32 bytes: `RDC1`, layout (u16), cars (u16), counter (u32), process number of the game (u32), clock in s (f64), own car (u16), rest 0. Then 64 places of 32 bytes |
-| one car | position on the lap (f32), finished laps (i32), last lap and best lap in ms (i32), speed (f32), x and z (f32), place by the game (u8), place at the line (u8), flags (u8: connected, box, pit lane, finished), rest (u8) |
-| `rdc_ac_names` | header of 16 bytes with its own counter, then per car 32 bytes of name and 48 bytes of car model, UTF-8 |
+| one car | position on the lap (f32), finished laps (i32), last lap and best lap in ms (i32), speed in km/h (f32), x and z (f32), place by the game (u8, **counts from 0**), place at the line (u8, counts from 1), flags (u8: connected, box, pit lane, finished; the upper four bits say that this flag is not available), rest (u8) |
+| `rdc_ac_names` | header of 16 bytes: the first 16 of `rdc_ac_cars`, with its own counter, then per car 32 bytes of name and 48 bytes of car model, UTF-8 |
 
 - The add-on makes the counter odd before it writes and even afterwards. The recorder takes only even ones that are the same before and after reading.
+- Not available: NaN for position, speed, x and z; −1 for laps and lap times; 255 for places; empty for names. Values are kept as the game gives them.
+- The own car is always number 0. In the trial it was within 0.1 m of the position that the recorder saved.
 - It writes 10 times per second. With 30 cars, that is about 36 MB per hour, to the 0.21 GB of today.
 - IF the process number isn't that of the running game, the area is old and isn't used.
 
@@ -245,6 +247,7 @@ stateDiagram-v2
 | Fuel use switched off | the game's setting `aid_fuel_rate` is 0. Checked with 12 drives: 9 with 0, and the fuel never fell in them |
 | Tyre age | laps since the change; unknown if tyre wear is switched off |
 | Sector times | from `AcDrive`, as in the library |
+| Pit limiter | on until the game's value has been off for 0.5 s. The game sets it only while the limiter holds the car back: in the stop of 2027-01-02 it changed 288 times, and was off for up to 0.11 s while driving. Sent as it is, the wheel would flicker |
 
 At the end of a lap, its trace is made in up to 27 ms (measured). The first one took 120 ms, so the service makes an empty one when it starts.
 
@@ -288,26 +291,29 @@ The place for the next stop (decision 6) is below the cars, and stays empty of n
 |---|---|
 | Pace | from 4 counting laps since the last tyre change: the middle of the slopes between all pairs of the last 10. From −0.03 to +0.03 s: "steady" |
 | Tyres against the best laps | average of the last full lap against the middle of the up to 5 fastest counting laps with the same circuit, layout, car and tyre name. IF there are fewer than 3, the page says so |
-| Warning | pressure ≥ 2.0 psi or middle surface ≥ 15 °C above. Ends 0.5 psi or 3 °C lower. **Provisional**: three counting laps of one drive were within 1.4 psi and about 5 °C. Checked again in the drives of step B2 (R8.11) |
+| Warning | pressure ≥ 2.0 psi or middle surface ≥ 15 °C above. Ends 0.5 psi or 3 °C lower. **Confirmed by Enzo on 2027-01-01.** At first, three counting laps of one drive were within 1.4 psi and about 5 °C. Checked again in the drives of step B2 (R8.11) |
 
 Locked wheels, spinning wheels and the limit of the steering force aren't shown in this version (R8.9).
 
 ### 5.7 The add-on (step C)
-**C starts with a trial.** A small add-on writes everything that §4.6 needs, and Enzo drives one race of at least 8 laps, with cars of similar speed, two overtakes and a stop. Only after that are §4.6 and this section final. IF the trial shows something else, requirements and design are changed and approved again.
+**C started with a trial.** A small add-on wrote everything that §4.6 needs. Enzo drove two races with it on 2027-01-02: 5 laps with 5 cars, and 5 laps with 24 cars, a stop and two pauses.
 
-| Question for the trial | Accepted if |
-|---|---|
-| Can the add-on make a shared memory, and the recorder read it? | every value arrives |
-| Time per picture of the game, 20 cars | ≤ 1 ms |
-| Position, laps, last and best lap of each car | the lap times fit the line crossings within 0.1 s |
-| Does the game's own live place fit? | as calculated here, or the difference is understood |
-| Pit box, pit lane, finished, a car that left | seen and understood |
+| Question for the trial | Accepted if | Result |
+|---|---|---|
+| Can the add-on make a shared memory, and another program read it? | every value arrives | ✅ All functions exist, and no value was missing. The recorder lost nothing beside it: longest gap 21 ms while driving |
+| Time per picture of the game, 20 cars | ≤ 1 ms | ✅ 24 cars: 0.38 ms for 99 of 100. The longest of 106,170 was 6.9 ms |
+| Position, laps, last and best lap of each car | the lap times fit the line crossings within 0.1 s | ✅ 5 cars: 5 ms off at most. 24 cars: the same within 0.1 s, except the lap with the pauses (0.13 s), because the trial knew their start and end only within 0.1 s |
+| Does the game's own live place fit? | as calculated here, or the difference is understood | ✅ It follows an overtake up to 0.9 s later than the calculated place. After the finish it goes on changing and is wrong. The calculated order at the finish was the game's place at the line, for all 24 cars |
+| Pit box, pit lane, finished | seen and understood | ✅ A stop: lane on, box on, box off, lane off. Finished: set at the line. Some seconds later the game puts the car in its box, and sets box and lane together |
+| Pause | seen and understood | ✅ The add-on goes on writing, its clock goes on too, and the cars stand still. The game's lap times leave the pause out |
+| A lapped car | seen and understood | ✅ Two cars finished with one lap less |
+| A car that left | seen and understood | Not seen. It probably needs a race against people, so it is tested with made-up data only |
 
 | Value | How |
 |---|---|
-| Progress of a car | finished laps + position on the lap. Before its first line crossing, a position above 0.5 counts below 0 |
-| Place | order of the progress. After the finish, a car keeps the place in which it crossed the line |
-| Gap | the time since the car ahead was at the place where the one behind is now, from the last 2 laps of each car, with a straight line between two values |
+| Progress of a car | finished laps + position on the lap. Before its first line crossing, a position above 0.5 counts below 0. The game counts the lap up to 0.25 s after the line: until then, one lap is added |
+| Place | order of the progress. Before the start, the place at the line, which is the grid. After the finish, a car keeps the place in which it crossed the line |
+| Gap | the time since the car ahead was at the place where the one behind is now, from the last 2 laps of each car, with a straight line between two values. Time in a pause doesn't count: the copies of the game's memory say when it begins and ends |
 | One lap or more apart | laps instead of seconds |
 | In the pits, leading, last | as for F1 23 today |
 | Add-on silent for 2 s | places and gaps are "not available", as in step B |
@@ -371,7 +377,9 @@ Found while writing this design. Approved 2027-01-01, and made in `requirements.
 |---|---|---|---|
 | R1.10 | "The practices that are in the library today SHALL keep their values" | "… SHALL keep their values, **except where a tyre change was shown that didn't happen**" | Version 0.3.0 has a mistake: at least three of the ten test practices show a tyre change on lap 1, because the game's wear value also gets slightly better while driving (D5). So the tyre temperatures and pressures of that lap come from its first moments only (always 80 °C and 24.6 psi), and lap 2 is shown as a new stint. Lap times and whether a lap counts are right |
 | R2.13 | The drawing comes with the design | The layout is drawn in the project F1 Steering Wheel | Enzo's decision of 2027-01-01. Already changed, here and in `wheel-interface.md` |
-| R8.11 | The design sets the limit | The limit in §5.6 is provisional | Too few counting laps exist |
+| R8.11 | The design sets the limit | The limit in §5.6 is provisional | Too few counting laps exist. Confirmed by Enzo on 2027-01-01 |
+
+After the trial of the add-on, no requirement changes. Of the risks in `requirements.md` §8, 1 and 6 are settled: the add-on works, and the trial had close cars, overtakes and a stop.
 
 ## 11. Where each requirement is answered
 | Req | Where | Req | Where |

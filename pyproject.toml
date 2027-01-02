@@ -64,6 +64,11 @@ ban-relative-imports = "all"
 # express "standard library only" in a way ruff configuration cannot.
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["B011"]
+# Runs in the Python 3.3 of Assetto Corsa, which has no newer syntax (spec 013, design D12).
+"src/rdc/games/ac_addon/rdc_cars/**" = ["UP", "RUF"]
+
+[tool.ruff.per-file-target-version]
+"src/rdc/games/ac_addon/rdc_cars/**" = "py37"  # the oldest that ruff knows
 
 # ---------------------------------------------------------------------------
 # Tests
